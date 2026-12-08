@@ -65,6 +65,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -155,6 +157,7 @@ fun ProjectDetailScreen(
 
     val ready = (ui as? DetailUi.Ready)?.state
 
+    val fabLabel = stringResource(R.string.action_add_item)
     Scaffold(
         topBar = {
             TopAppBar(
@@ -172,7 +175,9 @@ fun ProjectDetailScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             if (ready != null && tab == DetailTab.BOQ.ordinal) Box {
-                ExtendedFloatingActionButton(onClick = { addMenu = true }, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(stringResource(R.string.action_add_item)) })
+                ExtendedFloatingActionButton(onClick = { addMenu = true }, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(stringResource(R.string.action_add_item)) },
+                // The label is announced by screen readers even while the text is collapsed or clipped.
+                modifier = Modifier.semantics { contentDescription = fabLabel })
                 DropdownMenu(expanded = addMenu, onDismissRequest = { addMenu = false }) {
                     DropdownMenuItem(text = { Text(stringResource(R.string.add_calculation)) }, onClick = { addMenu = false; pickCalculator = true })
                     DropdownMenuItem(text = { Text(stringResource(R.string.add_custom_line)) }, onClick = { addMenu = false; customEdit = CustomEdit(null) })

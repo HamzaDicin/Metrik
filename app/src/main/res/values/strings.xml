@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Metrik</string>
-    <string name="app_tagline">Construction Quantity Estimator</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
@@ -17,8 +16,6 @@
     <string name="home_quick_calc_desc">Concrete, rebar, blockwork, finishes…</string>
     <string name="home_projects">My projects</string>
     <string name="home_projects_desc">Bills of Quantities grouped by work phase</string>
-    <string name="home_currency_label">Default currency</string>
-    <string name="home_units_label">Unit system</string>
     <string name="home_offline_badge">Works offline</string>
 
     <!-- Calculator groups -->
@@ -61,7 +58,6 @@
     <string name="phase_custom">Custom</string>
 
     <!-- Settings -->
-    <string name="settings_appearance">Appearance</string>
     <string name="settings_language">Language</string>
     <string name="settings_language_system">Phone language</string>
     <string name="settings_language_en" translatable="false">English</string>
@@ -85,7 +81,6 @@
     <string name="currency_picker_title">Choose currency</string>
     <string name="currency_search_hint">Search code or name</string>
     <string name="currency_no_results">No currency matches “%1$s”</string>
-    <string name="currency_decimals">%1$d decimals</string>
     <string name="action_cancel">Cancel</string>
 
     <!-- Phase 4: calculators, projects, BOQ, price book -->
@@ -501,7 +496,6 @@
     <string name="export_csv_save">Save spreadsheet to device</string>
     <string name="export_whatsapp">Send summary on WhatsApp</string>
     <string name="export_text">Share summary as text</string>
-    <string name="export_working">Preparing the file…</string>
     <string name="export_failed">The export failed. Please try again.</string>
     <string name="export_saved">File saved</string>
     <string name="export_no_app">No app on this device can handle this file.</string>
@@ -516,16 +510,14 @@
     <string name="company_email">Email</string>
     <string name="company_tax_id">Tax / registration no.</string>
     <string name="company_footer">Footer text</string>
-    <string name="company_footer_hint">e.g. Valid for 30 days. 40% deposit on order.</string>
+    <string name="company_footer_hint" formatted="false">e.g. Valid for 30 days. 40% deposit on order.</string>
     <string name="company_logo">Logo</string>
     <string name="company_logo_pick">Choose logo</string>
     <string name="company_logo_change">Change logo</string>
     <string name="company_logo_remove">Remove logo</string>
     <string name="company_logo_failed">This image could not be read.</string>
     <string name="company_email_invalid">Check the email address.</string>
-    <string name="company_saved">Company profile saved</string>
     <string name="company_preview">Header preview</string>
-    <string name="settings_exports">Exports</string>
     <plurals name="unpriced_note">
         <item quantity="one">%d material has no price and is left out of the total.</item>
         <item quantity="many">%d materials have no price and are left out of the total.</item>
@@ -537,4 +529,8 @@
         <item quantity="other">%d materials have no price yet.</item>
     </plurals>
     <string name="material_info_only">For information: priced through its cement, sand and gravel.</string>
+    <plurals name="currency_decimals">
+        <item quantity="one">%d decimal</item>
+        <item quantity="other">%d decimals</item>
+    </plurals>
 </resources>

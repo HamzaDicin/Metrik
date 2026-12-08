@@ -10,11 +10,17 @@ plugins {
     alias(libs.plugins.room)
 }
 
-// Release signing is read from keystore.properties (never committed). See README.
+// Release signing comes from keystore.properties (never committed) or, on CI, from the
+// METRIK_KEYSTORE_FILE / METRIK_KEYSTORE_PASSWORD / METRIK_KEY_ALIAS / METRIK_KEY_PASSWORD
+// environment variables. Without either, release builds are left unsigned. See README.
 val keystorePropsFile = rootProject.file("keystore.properties")
 val keystoreProps = Properties().apply {
     if (keystorePropsFile.exists()) keystorePropsFile.inputStream().use { load(it) }
 }
+fun signingValue(prop: String, env: String): String? =
+    keystoreProps.getProperty(prop)?.takeIf { it.isNotBlank() } ?: System.getenv(env)?.takeIf { it.isNotBlank() }
+val releaseStoreFile = signingValue("storeFile", "METRIK_KEYSTORE_FILE")
+val hasReleaseSigning = releaseStoreFile != null
 
 android {
     namespace = "com.metrik.app"
@@ -36,12 +42,15 @@ android {
     }
 
     signingConfigs {
-        if (keystorePropsFile.exists()) {
+        if (hasReleaseSigning) {
             create("release") {
-                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
-                storePassword = keystoreProps.getProperty("storePassword")
-                keyAlias = keystoreProps.getProperty("keyAlias")
-                keyPassword = keystoreProps.getProperty("keyPassword")
+                storeFile = rootProject.file(releaseStoreFile!!)
+                storePassword = signingValue("storePassword", "METRIK_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "METRIK_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "METRIK_KEY_PASSWORD")
+                enableV1Signing = false // minSdk 26: APK signature scheme v2+ only
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }
@@ -54,7 +63,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            if (keystorePropsFile.exists()) {
+            if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
@@ -92,6 +101,13 @@ android {
         // debug variant's assets, so the schemas go there (never into release builds).
         getByName("debug").assets.srcDir("$projectDir/schemas")
         getByName("androidTest").assets.srcDir("$projectDir/schemas")
+    }
+
+    lint {
+        abortOnError = true
+        warningsAsErrors = true
+        checkReleaseBuilds = true
+        lintConfig = file("lint.xml")
     }
 
     packaging {

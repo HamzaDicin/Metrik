@@ -42,9 +42,62 @@ Requirements: JDK 17+ and the Android SDK (platform 35, build-tools 35).
 
 ```bash
 echo "sdk.dir=/path/to/Android/Sdk" > local.properties
-./gradlew :domain:test :app:testDebugUnitTest   # unit tests (JUnit 5; Room tests via Robolectric)
+./gradlew :domain:test :app:testDebugUnitTest   # unit, Robolectric DB and Compose UI tests
+./gradlew :app:lintDebug                        # Android lint: any warning fails the build
 ./gradlew :app:assembleDebug                    # app/build/outputs/apk/debug/
 ```
+
+CI (`.github/workflows/android.yml`) runs the tests, lint and a debug build on every push and pull request.
+
+## Release
+
+The app is fully offline: the release APK asks for no permission (no internet, no storage).
+Release builds are shrunk and obfuscated with R8; keep `app/build/outputs/mapping/release/mapping.txt`
+of each published version to read crash stack traces.
+
+### 1. Create the upload key (once)
+
+```bash
+mkdir -p ../keys
+keytool -genkeypair -v -keystore ../keys/metrik-upload.jks -alias metrik \
+  -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Keep the `.jks` file and its passwords outside the repository and backed up: without them you
+cannot publish updates. With Google Play App Signing, this is only the *upload* key and Google can reset it.
+
+### 2. Point Gradle at it
+
+Either copy `keystore.properties.example` to `keystore.properties` (git-ignored) and fill it in, or set
+`METRIK_KEYSTORE_FILE`, `METRIK_KEYSTORE_PASSWORD`, `METRIK_KEY_ALIAS` and `METRIK_KEY_PASSWORD`.
+Without either, release builds are produced unsigned.
+
+### 3. Build
+
+```bash
+# bump versionCode (+1) and versionName in app/build.gradle.kts first
+./gradlew :domain:test :app:testDebugUnitTest :app:lintDebug
+./gradlew :app:bundleRelease     # app/build/outputs/bundle/release/app-release.aab  -> Google Play
+./gradlew :app:assembleRelease   # app/build/outputs/apk/release/app-release.apk     -> direct install / sideload
+$ANDROID_HOME/build-tools/35.0.0/apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
+```
+
+### 4. Release from CI (optional)
+
+Add the repository secrets `METRIK_KEYSTORE_BASE64` (`base64 -w0 metrik-upload.jks`), `METRIK_KEYSTORE_PASSWORD`,
+`METRIK_KEY_ALIAS` and `METRIK_KEY_PASSWORD`, then push a tag such as `v1.0.0`: the workflow builds the signed
+APK and App Bundle and attaches them, with the R8 mapping, as build artifacts.
+
+### Before publishing: check on a real device
+
+Robolectric covers the screens and flows, but these use the real Android stack and should be tried once per release
+on a phone, with the **release** build:
+
+- Create a project, add a few calculations, set prices, then **Export → Open PDF**, **Share PDF** to WhatsApp, and **Save PDF** to Downloads.
+- **Share spreadsheet (CSV)** and open it in Excel or Google Sheets (French: columns split on `;`, decimal commas).
+- **Send summary on WhatsApp** (with and without WhatsApp installed).
+- Pick a company logo from the gallery and check it on the PDF.
+- Switch language EN ↔ FR, the theme (Light / Dark / Sunlight) and units; rotate the phone in a calculator.
 
 ## Roadmap
 
@@ -53,7 +106,7 @@ echo "sdk.dir=/path/to/Android/Sdk" > local.properties
 - [x] **Phase 3** — Room database (projects, BOQ items + materials, price book, custom currencies), exported schema + migration test, repositories behind domain interfaces, project costing, price book seeding; Robolectric DB tests
 - [x] **Phase 4** — Calculator screens with live Canvas diagrams, unit badges and inline EN/FR validation; save / edit BOQ lines; projects (active / archived, duplicate, editor); BOQ by phase with custom lines; master material list with packs and prices; cost summary; price book; custom currencies; quick converters and steel table
 - [x] **Phase 5** — PDF estimate / take-off (company header and logo, BOQ by phase, material list, cost summary, amount in words, page numbers), CSV for Excel, WhatsApp summary, save to device, company profile, complete EN/FR
-- [ ] **Phase 6** — QA, lint, signed release
+- [x] **Phase 6** — QA: lint clean and strict (warnings fail the build), French / dark / large-text tour of every screen, state kept across recreation, accessibility labels; R8 keep rules; signed release (keystore file or CI secrets, v2 + v3 signatures), App Bundle, GitHub Actions CI
 
 ## Formulas (Phase 2)
 

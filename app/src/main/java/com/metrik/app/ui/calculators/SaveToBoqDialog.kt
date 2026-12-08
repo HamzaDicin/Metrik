@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -87,7 +88,7 @@ fun SaveToBoqDialog(
 ) {
     val ids = projects.map { it.project.id } + NEW_PROJECT
     val initial = presetProjectId?.takeIf { id -> projects.any { it.project.id == id } } ?: projects.firstOrNull()?.project?.id ?: NEW_PROJECT
-    var projectId by rememberSaveable { mutableStateOf(initial) }
+    var projectId by rememberSaveable { mutableLongStateOf(initial) }
     var newName by rememberSaveable { mutableStateOf("") }
     var phase by rememberSaveable { mutableStateOf(defaultPhase) }
     var title by rememberSaveable { mutableStateOf(defaultTitle) }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.core.graphics.scale
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
@@ -29,7 +30,7 @@ class CompanyLogoStore @Inject constructor(@ApplicationContext private val conte
             BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
         } ?: return null
         val scale = minOf(1f, MAX_SIDE.toFloat() / max(decoded.width, decoded.height))
-        val bmp = if (scale < 1f) Bitmap.createScaledBitmap(decoded, (decoded.width * scale).roundToInt().coerceAtLeast(1), (decoded.height * scale).roundToInt().coerceAtLeast(1), true)
+        val bmp = if (scale < 1f) decoded.scale((decoded.width * scale).roundToInt().coerceAtLeast(1), (decoded.height * scale).roundToInt().coerceAtLeast(1))
             .also { if (it !== decoded) decoded.recycle() } else decoded
         // A new name each time, so image caches never show the previous logo.
         val file = File(dir, "logo_${System.currentTimeMillis()}.png")

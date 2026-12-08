@@ -25,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.os.ConfigurationCompat
@@ -70,7 +71,7 @@ fun CurrencyPickerDialog(
                             supportingContent = {
                                 Text(
                                     CurrencyFormatter.format(1_250_000.5, cur) + " · " +
-                                        stringResource(R.string.currency_decimals, cur.decimals),
+                                        pluralStringResource(R.plurals.currency_decimals, cur.decimals, cur.decimals),
                                 )
                             },
                             trailingContent = {

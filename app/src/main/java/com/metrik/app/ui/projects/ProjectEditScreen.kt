@@ -140,23 +140,23 @@ fun ProjectEditScreen(
 }
 
 @Composable
-fun TextInput(value: String, onChange: (String) -> Unit, label: String, error: String? = null, singleLine: Boolean = true, modifier: Modifier = Modifier.fillMaxWidth()) {
+fun TextInput(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, error: String? = null, singleLine: Boolean = true) {
     OutlinedTextField(
         value = value, onValueChange = onChange, label = { Text(label) }, singleLine = singleLine, minLines = if (singleLine) 1 else 3,
         isError = error != null, supportingText = error?.let { { Text(it) } },
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = if (singleLine) ImeAction.Next else ImeAction.Default),
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(),
     )
 }
 
 @Composable
-fun NumberInput(value: String, onChange: (String) -> Unit, label: String, suffix: String?, error: String?, modifier: Modifier = Modifier.fillMaxWidth()) {
+fun NumberInput(value: String, onChange: (String) -> Unit, label: String, suffix: String?, error: String?, modifier: Modifier = Modifier) {
     OutlinedTextField(
         value = value, onValueChange = { t -> onChange(t.filter { it.isDigit() || it == '.' || it == ',' }) },
         label = { Text(label, maxLines = 1) }, singleLine = true, isError = error != null,
         suffix = suffix?.let { { Text(it) } }, supportingText = error?.let { { Text(it) } },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(),
     )
 }
 

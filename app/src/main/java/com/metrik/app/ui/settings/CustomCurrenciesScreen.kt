@@ -26,6 +26,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -93,7 +94,7 @@ private fun AddCurrencyDialog(onDismiss: () -> Unit, onSave: (Currency) -> Unit)
     var code by rememberSaveable { mutableStateOf("") }
     var symbol by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
-    var decimals by rememberSaveable { mutableStateOf(2) }
+    var decimals by rememberSaveable { mutableIntStateOf(2) }
     var prefix by rememberSaveable { mutableStateOf(false) }
     val normalized = code.trim().uppercase()
     val codeError = when {
@@ -110,7 +111,7 @@ private fun AddCurrencyDialog(onDismiss: () -> Unit, onSave: (Currency) -> Unit)
         title = { Text(stringResource(R.string.custom_currency_add)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                TextInput(code, { code = it.take(6) }, stringResource(R.string.field_currency_code), codeError)
+                TextInput(code, { code = it.take(6) }, stringResource(R.string.field_currency_code), error = codeError)
                 TextInput(symbol, { symbol = it.take(6) }, stringResource(R.string.field_currency_symbol))
                 TextInput(name, { name = it }, stringResource(R.string.field_currency_name))
                 Text(stringResource(R.string.field_decimals), style = MaterialTheme.typography.labelLarge)

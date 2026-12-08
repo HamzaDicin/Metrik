@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_tagline">Métré &amp; estimation</string>
 
     <!-- Navigation -->
     <string name="nav_home">Accueil</string>
@@ -16,8 +15,6 @@
     <string name="home_quick_calc_desc">Béton, ferraillage, agglos, finitions…</string>
     <string name="home_projects">Mes chantiers</string>
     <string name="home_projects_desc">Devis quantitatifs estimatifs par lot</string>
-    <string name="home_currency_label">Devise par défaut</string>
-    <string name="home_units_label">Système d\'unités</string>
     <string name="home_offline_badge">Hors ligne</string>
 
     <!-- Groupes de calculateurs -->
@@ -60,7 +57,6 @@
     <string name="phase_custom">Autre</string>
 
     <!-- Réglages -->
-    <string name="settings_appearance">Apparence</string>
     <string name="settings_language">Langue</string>
     <string name="settings_language_system">Langue du téléphone</string>
     <string name="settings_theme">Thème</string>
@@ -82,7 +78,6 @@
     <string name="currency_picker_title">Choisir la devise</string>
     <string name="currency_search_hint">Rechercher un code ou un nom</string>
     <string name="currency_no_results">Aucune devise ne correspond à « %1$s »</string>
-    <string name="currency_decimals">%1$d décimales</string>
     <string name="action_cancel">Annuler</string>
 
     <!-- Phase 4: calculators, projects, BOQ, price book -->
@@ -446,6 +441,7 @@
     <string name="steel_col_ton">barres / t</string>
     <plurals name="project_items">
         <item quantity="one">%d ligne</item>
+        <item quantity="many">%d lignes</item>
         <item quantity="other">%d lignes</item>
     </plurals>
 
@@ -498,7 +494,6 @@
     <string name="export_csv_save">Enregistrer le tableur sur l\'appareil</string>
     <string name="export_whatsapp">Envoyer le résumé sur WhatsApp</string>
     <string name="export_text">Partager le résumé en texte</string>
-    <string name="export_working">Préparation du fichier…</string>
     <string name="export_failed">L\'export a échoué. Veuillez réessayer.</string>
     <string name="export_saved">Fichier enregistré</string>
     <string name="export_no_app">Aucune application de l\'appareil ne peut ouvrir ce fichier.</string>
@@ -513,16 +508,14 @@
     <string name="company_email">E-mail</string>
     <string name="company_tax_id">NIF / RCS</string>
     <string name="company_footer">Mentions de bas de page</string>
-    <string name="company_footer_hint">ex. Devis valable 30 jours. Acompte de 40 % à la commande.</string>
+    <string name="company_footer_hint" formatted="false">ex. Devis valable 30 jours. Acompte de 40 % à la commande.</string>
     <string name="company_logo">Logo</string>
     <string name="company_logo_pick">Choisir un logo</string>
     <string name="company_logo_change">Changer de logo</string>
     <string name="company_logo_remove">Retirer le logo</string>
     <string name="company_logo_failed">Impossible de lire cette image.</string>
     <string name="company_email_invalid">Vérifiez l\'adresse e-mail.</string>
-    <string name="company_saved">Profil de l\'entreprise enregistré</string>
     <string name="company_preview">Aperçu de l\'en-tête</string>
-    <string name="settings_exports">Exports</string>
     <plurals name="unpriced_note">
         <item quantity="one">%d matériau sans prix n\'est pas compté dans le total.</item>
         <item quantity="many">%d matériaux sans prix ne sont pas comptés dans le total.</item>
@@ -534,4 +527,9 @@
         <item quantity="other">%d matériaux n\'ont pas encore de prix.</item>
     </plurals>
     <string name="material_info_only">Pour information : chiffré par son ciment, son sable et son gravier.</string>
+    <plurals name="currency_decimals">
+        <item quantity="one">%d décimale</item>
+        <item quantity="many">%d décimales</item>
+        <item quantity="other">%d décimales</item>
+    </plurals>
 </resources>
