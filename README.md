@@ -17,7 +17,8 @@ Clean Architecture + MVVM, Hilt, Room, DataStore. English and French.
 Metrik/
 ├── build.gradle.kts · settings.gradle.kts · gradle/libs.versions.toml
 ├── domain/src/main/kotlin/com/metrik/domain/
-│   ├── calculator/            # Phase 2: concrete, rebar, masonry, earthworks, finishes, converters
+│   ├── calculator/            # common/, concrete/, rebar/, masonry/, earthworks/, finishing/, roofing/, convert/
+│   ├── cost/                  # CostEngine: waste, labour, contingency, tax (BigDecimal)
 │   ├── currency/              # Currency, CurrencyCatalog (60+ incl. DJF), CurrencyFormatter
 │   └── model/                 # UserPreferences, CalculatorType, WorkPhase, PreferencesRepository
 ├── domain/src/test/…          # JUnit 5 tests
@@ -44,8 +45,27 @@ echo "sdk.dir=/path/to/Android/Sdk" > local.properties
 ## Roadmap
 
 - [x] **Phase 1** — Gradle setup, architecture, Light/Dark/Sunlight theme, currency catalog + formatter, navigation shell, EN/FR switcher, settings
-- [ ] **Phase 2** — Calculator engine + unit tests
+- [x] **Phase 2** — Calculator engine (concrete, rebar, masonry, earthworks, plaster, tiling, paint, roofing, converters, cost engine, material roll-up) + 114 JUnit 5 tests
 - [ ] **Phase 3** — Room database, price book seed, repositories
 - [ ] **Phase 4** — Calculator screens with Canvas diagrams, projects / BOQ, master material list, price book
 - [ ] **Phase 5** — PDF / CSV / WhatsApp export, full translations
 - [ ] **Phase 6** — QA, lint, signed release
+
+## Formulas (Phase 2)
+
+| Module | Formula |
+|---|---|
+| Concrete | dry = wet × 1.54; ratio c:s:g → cement = dry·c/Σ × 1440 kg/m³; dosage → cement = kg/m³ × wet, sand 0.4 m³ + gravel 0.8 m³ per m³; water = cement × w/c |
+| Trapezoidal footing | base block + prismoidal frustum h/6·(A1 + A2 + 4Am) |
+| Staircase | n·(R·T/2)·w + n·√(R²+T²)·t·w |
+| Rebar | kg/m = d²/162.2; links = 2(b−2c) + 2(h−2c) + 2·max(10d, 75 mm); 12 m bars by cutting pattern, 50d laps beyond 12 m |
+| Masonry | blocks/m² = 1/((l+j)(h+j)); mortar = A·t·(1 − l·h/((l+j)(h+j))) × 1.33 |
+| Earthworks | loose = bank × (1 + swell); backfill loose = compacted × compaction factor |
+| Plaster | dry = A × e × 1.27; cement = dry/(1+n) × 1440 |
+| Tiling | tiles = A(1+w)/((l+g)(w+g)); grout kg/m² = (L+W)/(L·W)·T·J·1.6 |
+| Paint | L = A × coats / coverage |
+| Roofing | slope factor = 1/cos θ; sheets per run = ⌈(D − o)/(S − o)⌉ |
+| Costs | line = qty(1+waste)·price; labour flat or %; contingency on subtotal; TVA on subtotal + contingency |
+
+Every default (densities, dry factors, w/c, bag size, waste) is an editable input.
+Invalid input returns field-level errors (`CalcResult.Invalid`); calculators never throw.
