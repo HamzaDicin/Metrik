@@ -27,6 +27,7 @@ import com.metrik.app.ui.home.HomeViewModel
 import com.metrik.app.ui.pricebook.PriceBookScreen
 import com.metrik.app.ui.projects.ProjectDetailScreen
 import com.metrik.app.ui.projects.ProjectEditScreen
+import com.metrik.app.ui.company.CompanyProfileScreen
 import com.metrik.app.ui.settings.CustomCurrenciesScreen
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -115,8 +116,10 @@ fun MetrikApp(
                     onEditProject = { navController.navigate(ProjectEditRoute(it)) },
                     onOpenCalculator = { type, projectId, itemId -> navController.navigate(CalculatorRoute(type.name, projectId, itemId)) },
                     onOpenPriceBook = { navController.navigate(PriceBookRoute(it)) },
+                    onOpenCompanyProfile = { navController.navigate(CompanyProfileRoute) },
                 )
             }
+            composable<CompanyProfileRoute> { CompanyProfileScreen(onBack = { navController.popBackStack() }) }
             composable<PriceBookRoute> { PriceBookScreen(onBack = { navController.popBackStack() }) }
             composable<CustomCurrenciesRoute> { CustomCurrenciesScreen(onBack = { navController.popBackStack() }) }
             composable<SettingsRoute> {
@@ -124,6 +127,7 @@ fun MetrikApp(
                     preferences = preferences,
                     onOpenPriceBook = { navController.navigate(PriceBookRoute()) },
                     onOpenCustomCurrencies = { navController.navigate(CustomCurrenciesRoute) },
+                    onOpenCompanyProfile = { navController.navigate(CompanyProfileRoute) },
                 )
             }
         }

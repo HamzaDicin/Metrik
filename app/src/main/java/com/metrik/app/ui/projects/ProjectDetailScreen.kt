@@ -1,6 +1,18 @@
 package com.metrik.app.ui.projects
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.material.icons.outlined.IosShare
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import com.metrik.app.export.AndroidReportText
+import com.metrik.app.export.ExportFormat
+import com.metrik.app.export.ShareIntents
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,6 +65,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -96,9 +109,42 @@ fun ProjectDetailScreen(
     onEditProject: (Long) -> Unit,
     onOpenCalculator: (type: CalculatorType, projectId: Long, itemId: Long) -> Unit,
     onOpenPriceBook: (String) -> Unit,
+    onOpenCompanyProfile: () -> Unit = {},
     viewModel: ProjectDetailViewModel = hiltViewModel(),
 ) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
+    val company by viewModel.company.collectAsStateWithLifecycle()
+    val exporting by viewModel.exporting.collectAsStateWithLifecycle()
+    var showExport by rememberSaveable { mutableStateOf(false) }
+    var includePrices by rememberSaveable { mutableStateOf(true) }
+    val snackbar = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val reportText = remember(context, LocalConfiguration.current) { AndroidReportText(context) }
+
+    val savePdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportFormat.PDF.mime)) { uri ->
+        if (uri != null) viewModel.export(ExportTarget.PDF_SAVE, reportText, includePrices, uri, context.contentResolver)
+    }
+    val saveCsv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ExportFormat.CSV.mime)) { uri ->
+        if (uri != null) viewModel.export(ExportTarget.CSV_SAVE, reportText, includePrices, uri, context.contentResolver)
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.exportEvents.collect { e ->
+            val chooser = context.getString(R.string.export_chooser)
+            val ok = when (e) {
+                is ExportEvent.File -> when (e.target) {
+                    ExportTarget.PDF_OPEN -> ShareIntents.viewFile(context, e.uri, e.format.mime)
+                    else -> ShareIntents.shareFile(context, e.uri, e.format.mime, chooser, e.subject)
+                }
+                is ExportEvent.Text ->
+                    if (e.target == ExportTarget.WHATSAPP) ShareIntents.whatsApp(context, e.text, chooser)
+                    else ShareIntents.shareText(context, e.text, chooser)
+                ExportEvent.Saved -> { snackbar.showSnackbar(context.getString(R.string.export_saved)); true }
+                ExportEvent.Failed -> { snackbar.showSnackbar(context.getString(R.string.export_failed)); true }
+            }
+            if (!ok) snackbar.showSnackbar(context.getString(R.string.export_no_app))
+        }
+    }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var addMenu by rememberSaveable { mutableStateOf(false) }
     var pickCalculator by rememberSaveable { mutableStateOf(false) }
@@ -116,12 +162,14 @@ fun ProjectDetailScreen(
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } },
                 actions = {
                     if (ready != null) {
+                        IconButton(onClick = { showExport = true }, enabled = !exporting) { Icon(Icons.Outlined.IosShare, stringResource(R.string.action_export)) }
                         IconButton(onClick = { onOpenPriceBook(ready.project.currencyCode) }) { Icon(Icons.AutoMirrored.Outlined.ReceiptLong, stringResource(R.string.price_book)) }
                         IconButton(onClick = { onEditProject(ready.project.id) }) { Icon(Icons.Outlined.Edit, stringResource(R.string.project_edit)) }
                     }
                 },
             )
         },
+        snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             if (ready != null && tab == DetailTab.BOQ.ordinal) Box {
                 ExtendedFloatingActionButton(onClick = { addMenu = true }, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(stringResource(R.string.action_add_item)) })
@@ -137,6 +185,7 @@ fun ProjectDetailScreen(
             DetailUi.Missing -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { Text(stringResource(R.string.project_missing)) }
             is DetailUi.Ready -> Column(Modifier.fillMaxSize().padding(padding)) {
                 val s = u.state
+                if (exporting) LinearProgressIndicator(Modifier.fillMaxWidth())
                 PrimaryTabRow(selectedTabIndex = tab) {
                     DetailTab.entries.forEachIndexed { i, t ->
                         Tab(selected = tab == i, onClick = { tab = i }, text = {
@@ -162,6 +211,25 @@ fun ProjectDetailScreen(
                 }
             }
         }
+    }
+
+    if (showExport && ready != null) {
+        ExportSheet(
+            company = company,
+            unpricedCount = ready.report.unpricedCount,
+            includePrices = includePrices,
+            onIncludePrices = { includePrices = it },
+            onAction = { target ->
+                showExport = false
+                when (target) {
+                    ExportTarget.PDF_SAVE -> savePdf.launch(viewModel.fileName(reportText, includePrices, ExportFormat.PDF))
+                    ExportTarget.CSV_SAVE -> saveCsv.launch(viewModel.fileName(reportText, includePrices, ExportFormat.CSV))
+                    else -> viewModel.export(target, reportText, includePrices)
+                }
+            },
+            onSetUpCompany = { showExport = false; onOpenCompanyProfile() },
+            onDismiss = { showExport = false },
+        )
     }
 
     if (pickCalculator && ready != null) {
@@ -314,7 +382,9 @@ private fun MaterialsTab(s: ProjectDetailState, onPrice: (PricedMaterial) -> Uni
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
-                    if (pm.needsPrice) {
+                    if (pm.infoOnly) {
+                        Text(stringResource(R.string.material_info_only), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else if (pm.needsPrice) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Icon(Icons.Outlined.WarningAmber, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
                             Text(stringResource(R.string.material_no_price), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
@@ -340,7 +410,7 @@ private fun CostsTab(s: ProjectDetailState, onEditSettings: () -> Unit, onShowMa
             Surface(color = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer, shape = MaterialTheme.shapes.medium, onClick = onShowMaterials) {
                 Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.WarningAmber, null)
-                    Text(stringResource(R.string.costs_unpriced, s.report.unpricedCount), style = MaterialTheme.typography.bodyMedium)
+                    Text(pluralStringResource(R.plurals.unpriced_note, s.report.unpricedCount, s.report.unpricedCount), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }

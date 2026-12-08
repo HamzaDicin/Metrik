@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material.icons.outlined.AddCard
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.filled.Payments
@@ -51,6 +52,7 @@ fun SettingsScreen(
     preferences: UserPreferences,
     onOpenPriceBook: () -> Unit = {},
     onOpenCustomCurrencies: () -> Unit = {},
+    onOpenCompanyProfile: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val customs by viewModel.customCurrencies.collectAsStateWithLifecycle()
@@ -128,6 +130,12 @@ fun SettingsScreen(
                 supportingContent = { Text(stringResource(R.string.custom_currencies_desc)) },
                 leadingContent = { Icon(Icons.Outlined.AddCard, null) },
                 modifier = Modifier.clickable(onClick = onOpenCustomCurrencies),
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.company_profile)) },
+                supportingContent = { Text(stringResource(R.string.company_profile_desc)) },
+                leadingContent = { Icon(Icons.Outlined.Business, null) },
+                modifier = Modifier.clickable(onClick = onOpenCompanyProfile),
             )
             Text(stringResource(R.string.settings_units), modifier = Modifier.padding(vertical = 8.dp))
             val units = listOf(UnitSystem.METRIC to R.string.units_metric, UnitSystem.IMPERIAL to R.string.units_imperial)

@@ -52,7 +52,7 @@ echo "sdk.dir=/path/to/Android/Sdk" > local.properties
 - [x] **Phase 2** — Calculator engine (concrete, rebar, masonry, earthworks, plaster, tiling, paint, roofing, converters, cost engine, material roll-up) + 114 JUnit 5 tests
 - [x] **Phase 3** — Room database (projects, BOQ items + materials, price book, custom currencies), exported schema + migration test, repositories behind domain interfaces, project costing, price book seeding; Robolectric DB tests
 - [x] **Phase 4** — Calculator screens with live Canvas diagrams, unit badges and inline EN/FR validation; save / edit BOQ lines; projects (active / archived, duplicate, editor); BOQ by phase with custom lines; master material list with packs and prices; cost summary; price book; custom currencies; quick converters and steel table
-- [ ] **Phase 5** — PDF / CSV / WhatsApp export, full translations
+- [x] **Phase 5** — PDF estimate / take-off (company header and logo, BOQ by phase, material list, cost summary, amount in words, page numbers), CSV for Excel, WhatsApp summary, save to device, company profile, complete EN/FR
 - [ ] **Phase 6** — QA, lint, signed release
 
 ## Formulas (Phase 2)
@@ -91,3 +91,25 @@ Schema changes: bump `MetrikDatabase.VERSION`, add a migration to `Migrations.AL
 
 The default price book lists every material with **price 0**: local prices vary too
 much to ship defaults, so they are entered once in the Price Book screen.
+
+## Export (Phase 5)
+
+From a project, **Export** offers:
+
+| Output | What it contains |
+|---|---|
+| PDF (open, share, save) | A4 estimate: company name, logo and contacts; project details; BOQ by phase; material list with packs to buy, unit prices and amounts; cost summary (labour, contingency, tax); amount in words (EN / FR); notes; footer text; "Page x of y" |
+| CSV (share, save) | Same content for Excel / Sheets: UTF-8 with BOM, `;` and decimal commas in French, `,` in English, plain numbers, formula injection neutralised |
+| WhatsApp / text | Short summary with materials, quantities to buy and totals, using WhatsApp `*bold*` |
+
+Switch **Include prices** off to produce a quantity take-off (no prices or totals), e.g. to ask suppliers for quotes.
+The company profile (Settings → Company profile) supplies the header and footer.
+
+Report content is built in the pure `domain` module (`ReportBuilder`, `CsvWriter`, `WhatsAppText`, `AmountInWords`), so it is unit-tested without Android;
+the app only lays it out (`PdfReportRenderer`, with `android.graphics.pdf.PdfDocument`) and shares files through a `FileProvider` (no storage permission).
+To look at rendered pages while working on the layout:
+
+```bash
+./gradlew :app:testDebugUnitTest --tests '*PdfReportTest*' -Pmetrik.shots=/tmp/pdf   # writes PNGs of each page
+```
+

@@ -25,6 +25,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Shares exported PDF / CSV files with other apps (WhatsApp, email, Drive…) without storage permissions. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- Persists the in-app language on Android 12 and below (API 33+ stores it natively). -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

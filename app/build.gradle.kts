@@ -78,6 +78,8 @@ android {
         unitTests.all {
             it.useJUnitPlatform()
             // Robolectric downloads its Android framework jars at test time; use the same mirror.
+            // Set -Pmetrik.shots=<dir> to save rendered PDF pages as PNG for review.
+            providers.gradleProperty("metrik.shots").orNull?.let { dir -> it.systemProperty("metrik.shots", dir) }
             it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2/")
             it.maxHeapSize = "2g"
         }

@@ -75,7 +75,8 @@ class ProjectCostingTest {
     fun `unpriced materials are flagged and ready-mix is not double counted`() {
         val items = listOf(calc(MaterialLine(MaterialType.CONCRETE, 1.0), MaterialLine(MaterialType.GRAVEL, 0.88)))
         val r = ProjectCosting.compute(items, book, ProjectCostSettings(), 0)
-        assertEquals(2, r.unpricedCount) // gravel price 0, concrete not in book
+        assertEquals(1, r.unpricedCount) // gravel price 0; concrete is information only
+        assertTrue(r.materials.first { it.material.type == MaterialType.CONCRETE }.infoOnly)
         assertNull(r.materials.first { it.material.type == MaterialType.CONCRETE }.priceItem)
         assertEquals(0, r.breakdown.ok().value.grandTotal.signum())
     }

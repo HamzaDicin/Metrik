@@ -18,8 +18,8 @@ import kotlinx.serialization.Serializable
 /** @param projectId -1 creates a new project. */
 @Serializable data class ProjectEditRoute(val projectId: Long = -1)
 @Serializable data class ProjectDetailRoute(val projectId: Long)
-@Serializable data class CustomItemRoute(val projectId: Long, val itemId: Long = -1)
 
 /** @param currencyCode price book to open (empty: default currency). */
 @Serializable data class PriceBookRoute(val currencyCode: String = "")
 @Serializable data object CustomCurrenciesRoute
+@Serializable data object CompanyProfileRoute

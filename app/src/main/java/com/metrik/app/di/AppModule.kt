@@ -7,7 +7,9 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import com.metrik.app.data.preferences.DataStoreCompanyProfileRepository
 import com.metrik.app.data.preferences.DataStorePreferencesRepository
+import com.metrik.domain.export.CompanyProfileRepository
 import com.metrik.domain.model.PreferencesRepository
 import dagger.Binds
 import dagger.Module
@@ -45,4 +47,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindPreferencesRepository(impl: DataStorePreferencesRepository): PreferencesRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCompanyProfileRepository(impl: DataStoreCompanyProfileRepository): CompanyProfileRepository
 }

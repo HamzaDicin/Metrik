@@ -24,7 +24,26 @@ import com.metrik.domain.project.CustomCurrencyRepository
 import com.metrik.domain.project.CustomLine
 import com.metrik.domain.project.Project
 import com.metrik.domain.project.ProjectRepository
+import android.net.Uri
+import com.metrik.app.export.ExportFiles
+import com.metrik.app.export.ExportFormat
+import com.metrik.domain.export.CompanyProfile
+import com.metrik.domain.export.CompanyProfileRepository
+import com.metrik.domain.export.ReportBuilder
+import com.metrik.domain.export.ReportDocument
+import com.metrik.domain.export.ReportLabel
+import com.metrik.domain.export.ReportText
+import com.metrik.domain.export.WhatsAppText
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -62,6 +81,8 @@ class ProjectDetailViewModel @Inject constructor(
     private val priceBook: PriceBookRepository,
     customCurrencies: CustomCurrencyRepository,
     private val clock: IdClock,
+    private val companyProfile: CompanyProfileRepository,
+    private val files: ExportFiles,
 ) : ViewModel() {
     val projectId = savedState.toRoute<ProjectDetailRoute>().projectId
 
@@ -96,6 +117,65 @@ class ProjectDetailViewModel @Inject constructor(
 
     fun savePrice(item: PriceItem) = viewModelScope.launch { priceBook.upsert(item.copy(updatedAt = clock.now())) }
 
+    // ------------------------------------------------------------------ export
+
+    val company: StateFlow<CompanyProfile> =
+        companyProfile.profile.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CompanyProfile())
+
+    private val _exporting = MutableStateFlow(false)
+    val exporting: StateFlow<Boolean> = _exporting.asStateFlow()
+
+    private val _exportEvents = Channel<ExportEvent>(Channel.BUFFERED)
+    val exportEvents: Flow<ExportEvent> = _exportEvents.receiveAsFlow()
+
+    private suspend fun document(text: ReportText, includePrices: Boolean): ReportDocument? {
+        val s = (ui.value as? DetailUi.Ready)?.state ?: return null
+        return ReportBuilder.build(s.project, s.items, s.report, s.currency, companyProfile.profile.first(), text, includePrices)
+    }
+
+    /** "Estimate - Villa - 2026-12-08.pdf", offered by the system "save as" picker. */
+    fun fileName(text: ReportText, includePrices: Boolean, format: ExportFormat): String {
+        val name = (ui.value as? DetailUi.Ready)?.state?.project?.name.orEmpty()
+        val title = text.label(if (includePrices) ReportLabel.TITLE_ESTIMATE else ReportLabel.TITLE_TAKEOFF)
+        return ReportBuilder.fileName(title, name, LocalDate.now().toString()) + "." + format.extension
+    }
+
+    /**
+     * Builds the report and hands the result to the screen, which starts the
+     * other app. [saveTo] writes into a document the user picked instead.
+     */
+    fun export(target: ExportTarget, text: ReportText, includePrices: Boolean, saveTo: Uri? = null, resolver: android.content.ContentResolver? = null) {
+        if (_exporting.value) return
+        _exporting.value = true
+        viewModelScope.launch {
+            val event = try {
+                val doc = document(text, includePrices) ?: throw IllegalStateException("Project not loaded")
+                withContext(Dispatchers.IO) {
+                    when (target) {
+                        ExportTarget.WHATSAPP, ExportTarget.TEXT -> ExportEvent.Text(WhatsAppText.write(doc), target)
+                        else -> {
+                            val format = if (target.isPdf) ExportFormat.PDF else ExportFormat.CSV
+                            val bytes = files.bytes(doc, format)
+                            if (saveTo != null && resolver != null) {
+                                files.saveTo(resolver, saveTo, bytes)
+                                ExportEvent.Saved
+                            } else {
+                                val name = ReportBuilder.fileName(doc, LocalDate.now().toString())
+                                ExportEvent.File(files.share(bytes, name, format), format, target, "${doc.title} - ${doc.projectName}")
+                            }
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                ExportEvent.Failed
+            } finally {
+                _exporting.value = false
+            }
+            _exportEvents.send(event)
+        }
+    }
+
     companion object {
         /** Sensible pack for a material that has no price book entry yet. */
         fun newPriceFor(m: MaterialLine, currencyCode: String): PriceItem {
@@ -111,4 +191,15 @@ class ProjectDetailViewModel @Inject constructor(
             return PriceItem(materialType = m.type, spec = m.spec, packUnit = unit, packSize = size, wholePacks = whole, price = 0.0, currencyCode = currencyCode)
         }
     }
+}
+
+enum class ExportTarget(val isPdf: Boolean = false) {
+    PDF_OPEN(true), PDF_SHARE(true), PDF_SAVE(true), CSV_SHARE, CSV_SAVE, WHATSAPP, TEXT,
+}
+
+sealed interface ExportEvent {
+    data class File(val uri: Uri, val format: ExportFormat, val target: ExportTarget, val subject: String) : ExportEvent
+    data class Text(val text: String, val target: ExportTarget) : ExportEvent
+    data object Saved : ExportEvent
+    data object Failed : ExportEvent
 }

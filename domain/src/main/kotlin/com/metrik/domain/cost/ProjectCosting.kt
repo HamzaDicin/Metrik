@@ -18,6 +18,9 @@ data class PricedMaterial(
 ) {
     /** True when there is no price book entry or its price is still 0. */
     val needsPrice: Boolean get() = priceItem?.isPriced != true
+
+    /** Listed for information only: ready-mix concrete without its own price (see [ProjectCosting]). */
+    val infoOnly: Boolean get() = material.type in ProjectCosting.INFO_ONLY_UNLESS_PRICED && needsPrice
 }
 
 data class ProjectCostReport(
@@ -25,7 +28,8 @@ data class ProjectCostReport(
     val customItems: List<BoqItem>,
     val breakdown: CalcResult<CostBreakdown>,
 ) {
-    val unpricedCount: Int get() = materials.count { it.needsPrice }
+    /** Materials left out of the total for lack of a price (information-only lines excluded). */
+    val unpricedCount: Int get() = materials.count { it.needsPrice && !it.infoOnly }
 }
 
 object ProjectCosting {
@@ -36,7 +40,7 @@ object ProjectCosting {
      * A user who buys ready-mix can price CONCRETE in the price book and set the
      * constituents to 0.
      */
-    private val INFO_ONLY_UNLESS_PRICED = setOf(MaterialType.CONCRETE)
+    internal val INFO_ONLY_UNLESS_PRICED = setOf(MaterialType.CONCRETE)
 
     /** Finds the most specific price: exact spec first, then the generic ("") entry. */
     fun findPrice(material: MaterialLine, book: List<PriceItem>): PriceItem? =
@@ -61,7 +65,7 @@ object ProjectCosting {
         }
         val custom = items.filter { it.custom != null }
         val lines = priced
-            .filter { it.priceItem != null && !(it.material.type in INFO_ONLY_UNLESS_PRICED && it.needsPrice) }
+            .filter { it.priceItem != null && !it.infoOnly }
             .map { CostLine(it.packs ?: 0.0, it.priceItem!!.price) } +
             custom.map { c -> c.custom!!.let { CostLine(it.quantity, it.unitPrice, it.wastePercent) } }
         return ProjectCostReport(priced, custom, CostEngine.compute(lines, settings.toCostSettings(), decimals))
