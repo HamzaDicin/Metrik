@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Metrik</string>
+    <string name="app_tagline">Construction Quantity Estimator</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_calculators">Calculators</string>
+    <string name="nav_projects">Projects</string>
+    <string name="nav_settings">Settings</string>
+    <string name="action_back">Back</string>
+
+    <!-- Home -->
+    <string name="home_welcome">Measure. Estimate. Build.</string>
+    <string name="home_subtitle">Quantities, BOQ and costs — fully offline, right on site.</string>
+    <string name="home_quick_calc">New calculation</string>
+    <string name="home_quick_calc_desc">Concrete, rebar, blockwork, finishes…</string>
+    <string name="home_projects">My projects</string>
+    <string name="home_projects_desc">Bills of Quantities grouped by work phase</string>
+    <string name="home_currency_label">Default currency</string>
+    <string name="home_units_label">Unit system</string>
+    <string name="home_offline_badge">Works offline</string>
+
+    <!-- Calculator groups -->
+    <string name="group_structure">Structure &amp; concrete</string>
+    <string name="group_masonry_earthworks">Masonry &amp; earthworks</string>
+    <string name="group_finishing">Finishing works</string>
+    <string name="group_tools">Field tools</string>
+
+    <!-- Calculators -->
+    <string name="calc_concrete">Concrete &amp; mix</string>
+    <string name="calc_concrete_desc">Footings, columns, beams, slabs, walls, stairs — cement, sand, gravel, water</string>
+    <string name="calc_rebar">Reinforcement steel</string>
+    <string name="calc_rebar_desc">Straight bars, stirrups, slab mesh, cages — length, 12 m bars, weight</string>
+    <string name="calc_masonry">Blockwork &amp; brickwork</string>
+    <string name="calc_masonry_desc">Blocks, mortar, cement bags and sand with door/window deductions</string>
+    <string name="calc_earthworks">Earthworks &amp; excavation</string>
+    <string name="calc_earthworks_desc">Trenches, pits, stripping — bulking, compaction, truck loads</string>
+    <string name="calc_plaster">Plastering &amp; rendering</string>
+    <string name="calc_plaster_desc">Wall and ceiling render — cement bags and sand</string>
+    <string name="calc_tiling">Flooring &amp; tiling</string>
+    <string name="calc_tiling_desc">Tiles, boxes, adhesive and grout</string>
+    <string name="calc_painting">Painting</string>
+    <string name="calc_painting_desc">Coats, primer, litres and buckets</string>
+    <string name="calc_roofing">Roofing sheets</string>
+    <string name="calc_roofing_desc">Pitch, overlaps, sheets and ridge cap</string>
+    <string name="calc_converter">Quick converters</string>
+    <string name="calc_converter_desc">Length, area, volume, weight, MPa/PSI, steel table</string>
+    <string name="calc_under_construction">This calculator\'s inputs and diagram are built in the next phase of the app. The formula engine is shared with every other module.</string>
+
+    <!-- Projects -->
+    <string name="projects_empty_title">No projects yet</string>
+    <string name="projects_empty_body">Projects hold your saved calculations as a BOQ, grouped by work phase, with a master material list and cost summary.</string>
+
+    <!-- Work phases -->
+    <string name="phase_earthworks">Earthworks</string>
+    <string name="phase_substructure">Substructure</string>
+    <string name="phase_superstructure">Superstructure</string>
+    <string name="phase_masonry">Masonry</string>
+    <string name="phase_finishing">Finishing</string>
+    <string name="phase_roofing">Roofing</string>
+    <string name="phase_custom">Custom</string>
+
+    <!-- Settings -->
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">Phone language</string>
+    <string name="settings_language_en" translatable="false">English</string>
+    <string name="settings_language_fr" translatable="false">Français</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_sunlight">Sunlight (high contrast)</string>
+    <string name="settings_dynamic_color">Wallpaper colours</string>
+    <string name="settings_dynamic_color_desc">Use Material You colours on Android 12+ (Light and Dark themes only)</string>
+    <string name="settings_regional">Regional</string>
+    <string name="settings_currency">Default currency</string>
+    <string name="settings_units">Unit system</string>
+    <string name="units_metric">Metric (m, kg)</string>
+    <string name="units_imperial">Imperial (ft, lb)</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+
+    <!-- Currency picker -->
+    <string name="currency_picker_title">Choose currency</string>
+    <string name="currency_search_hint">Search code or name</string>
+    <string name="currency_no_results">No currency matches “%1$s”</string>
+    <string name="currency_decimals">%1$d decimals</string>
+    <string name="action_cancel">Cancel</string>
+</resources>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_tagline">Métré &amp; estimation</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_calculators">Calculs</string>
+    <string name="nav_projects">Chantiers</string>
+    <string name="nav_settings">Réglages</string>
+    <string name="action_back">Retour</string>
+
+    <!-- Accueil -->
+    <string name="home_welcome">Mesurer. Estimer. Construire.</string>
+    <string name="home_subtitle">Métrés, DQE et coûts — entièrement hors ligne, sur le chantier.</string>
+    <string name="home_quick_calc">Nouveau calcul</string>
+    <string name="home_quick_calc_desc">Béton, ferraillage, agglos, finitions…</string>
+    <string name="home_projects">Mes chantiers</string>
+    <string name="home_projects_desc">Devis quantitatifs estimatifs par lot</string>
+    <string name="home_currency_label">Devise par défaut</string>
+    <string name="home_units_label">Système d\'unités</string>
+    <string name="home_offline_badge">Hors ligne</string>
+
+    <!-- Groupes de calculateurs -->
+    <string name="group_structure">Gros œuvre &amp; béton</string>
+    <string name="group_masonry_earthworks">Maçonnerie &amp; terrassement</string>
+    <string name="group_finishing">Finitions</string>
+    <string name="group_tools">Outils de chantier</string>
+
+    <!-- Calculateurs -->
+    <string name="calc_concrete">Béton &amp; dosage</string>
+    <string name="calc_concrete_desc">Semelles, poteaux, poutres, dalles, voiles, escaliers — ciment, sable, gravier, eau</string>
+    <string name="calc_rebar">Ferraillage</string>
+    <string name="calc_rebar_desc">Barres droites, cadres &amp; étriers, treillis, cages — longueur, barres de 12 m, poids</string>
+    <string name="calc_masonry">Maçonnerie (parpaings / agglos)</string>
+    <string name="calc_masonry_desc">Agglos, mortier, sacs de ciment et sable, déduction des baies</string>
+    <string name="calc_earthworks">Terrassement &amp; fouilles</string>
+    <string name="calc_earthworks_desc">Tranchées, fouilles en puits, décapage — foisonnement, compactage, camions</string>
+    <string name="calc_plaster">Enduit</string>
+    <string name="calc_plaster_desc">Enduit de murs et plafonds — sacs de ciment et sable</string>
+    <string name="calc_tiling">Carrelage</string>
+    <string name="calc_tiling_desc">Carreaux, cartons, colle et joints</string>
+    <string name="calc_painting">Peinture</string>
+    <string name="calc_painting_desc">Couches, impression, litres et seaux</string>
+    <string name="calc_roofing">Toiture (tôles)</string>
+    <string name="calc_roofing_desc">Pente, recouvrements, tôles et faîtière</string>
+    <string name="calc_converter">Conversions rapides</string>
+    <string name="calc_converter_desc">Longueur, surface, volume, poids, MPa/PSI, tableau des aciers</string>
+    <string name="calc_under_construction">La saisie et le schéma de ce calcul arrivent à l\'étape suivante. Le moteur de calcul est commun à tous les modules.</string>
+
+    <!-- Chantiers -->
+    <string name="projects_empty_title">Aucun chantier</string>
+    <string name="projects_empty_body">Un chantier regroupe vos calculs enregistrés en DQE, classés par lot, avec le récapitulatif des matériaux et des coûts.</string>
+
+    <!-- Lots -->
+    <string name="phase_earthworks">Terrassement</string>
+    <string name="phase_substructure">Infrastructure</string>
+    <string name="phase_superstructure">Superstructure</string>
+    <string name="phase_masonry">Maçonnerie</string>
+    <string name="phase_finishing">Finitions</string>
+    <string name="phase_roofing">Couverture</string>
+    <string name="phase_custom">Autre</string>
+
+    <!-- Réglages -->
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_language_system">Langue du téléphone</string>
+    <string name="settings_theme">Thème</string>
+    <string name="settings_theme_system">Système</string>
+    <string name="settings_theme_light">Clair</string>
+    <string name="settings_theme_dark">Sombre</string>
+    <string name="settings_theme_sunlight">Plein soleil (contraste élevé)</string>
+    <string name="settings_dynamic_color">Couleurs du fond d\'écran</string>
+    <string name="settings_dynamic_color_desc">Couleurs Material You sur Android 12+ (thèmes Clair et Sombre uniquement)</string>
+    <string name="settings_regional">Régional</string>
+    <string name="settings_currency">Devise par défaut</string>
+    <string name="settings_units">Système d\'unités</string>
+    <string name="units_metric">Métrique (m, kg)</string>
+    <string name="units_imperial">Impérial (ft, lb)</string>
+    <string name="settings_about">À propos</string>
+    <string name="settings_version">Version %1$s</string>
+
+    <!-- Sélecteur de devise -->
+    <string name="currency_picker_title">Choisir la devise</string>
+    <string name="currency_search_hint">Rechercher un code ou un nom</string>
+    <string name="currency_no_results">Aucune devise ne correspond à « %1$s »</string>
+    <string name="currency_decimals">%1$d décimales</string>
+    <string name="action_cancel">Annuler</string>
+</resources>

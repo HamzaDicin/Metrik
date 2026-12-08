@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_background">#F2F6F9</color>
+    <color name="metrik_navy">#14254A</color>
+    <color name="metrik_orange">#F7811E</color>
+    <color name="window_background">#F7F9FC</color>
+</resources>
