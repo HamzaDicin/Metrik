@@ -9,6 +9,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AddCard
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -47,12 +49,15 @@ import com.metrik.domain.model.UserPreferences
 @Composable
 fun SettingsScreen(
     preferences: UserPreferences,
+    onOpenPriceBook: () -> Unit = {},
+    onOpenCustomCurrencies: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
+    val customs by viewModel.customCurrencies.collectAsStateWithLifecycle()
     val language by viewModel.language.collectAsStateWithLifecycle()
     var showCurrencyPicker by rememberSaveable { mutableStateOf(false) }
     val lang = ConfigurationCompat.getLocales(LocalConfiguration.current)[0]?.language ?: "en"
-    val currency = CurrencyCatalog.resolve(preferences.defaultCurrencyCode)
+    val currency = CurrencyCatalog.resolve(preferences.defaultCurrencyCode, customs)
 
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_settings)) }) }) { padding ->
         Column(
@@ -112,6 +117,18 @@ fun SettingsScreen(
                 leadingContent = { Icon(Icons.Filled.Payments, null) },
                 modifier = Modifier.clickable { showCurrencyPicker = true },
             )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.price_book)) },
+                supportingContent = { Text(stringResource(R.string.price_book_desc)) },
+                leadingContent = { Icon(Icons.AutoMirrored.Outlined.ReceiptLong, null) },
+                modifier = Modifier.clickable(onClick = onOpenPriceBook),
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.custom_currencies)) },
+                supportingContent = { Text(stringResource(R.string.custom_currencies_desc)) },
+                leadingContent = { Icon(Icons.Outlined.AddCard, null) },
+                modifier = Modifier.clickable(onClick = onOpenCustomCurrencies),
+            )
             Text(stringResource(R.string.settings_units), modifier = Modifier.padding(vertical = 8.dp))
             val units = listOf(UnitSystem.METRIC to R.string.units_metric, UnitSystem.IMPERIAL to R.string.units_imperial)
             SingleChoiceSegmentedButtonRow {
@@ -140,6 +157,7 @@ fun SettingsScreen(
                 showCurrencyPicker = false
             },
             onDismiss = { showCurrencyPicker = false },
+            extra = customs,
         )
     }
 }

@@ -51,7 +51,7 @@ echo "sdk.dir=/path/to/Android/Sdk" > local.properties
 - [x] **Phase 1** — Gradle setup, architecture, Light/Dark/Sunlight theme, currency catalog + formatter, navigation shell, EN/FR switcher, settings
 - [x] **Phase 2** — Calculator engine (concrete, rebar, masonry, earthworks, plaster, tiling, paint, roofing, converters, cost engine, material roll-up) + 114 JUnit 5 tests
 - [x] **Phase 3** — Room database (projects, BOQ items + materials, price book, custom currencies), exported schema + migration test, repositories behind domain interfaces, project costing, price book seeding; Robolectric DB tests
-- [ ] **Phase 4** — Calculator screens with Canvas diagrams, projects / BOQ, master material list, price book
+- [x] **Phase 4** — Calculator screens with live Canvas diagrams, unit badges and inline EN/FR validation; save / edit BOQ lines; projects (active / archived, duplicate, editor); BOQ by phase with custom lines; master material list with packs and prices; cost summary; price book; custom currencies; quick converters and steel table
 - [ ] **Phase 5** — PDF / CSV / WhatsApp export, full translations
 - [ ] **Phase 6** — QA, lint, signed release
 

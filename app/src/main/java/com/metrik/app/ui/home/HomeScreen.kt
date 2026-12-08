@@ -40,6 +40,8 @@ fun HomeScreen(
     preferences: UserPreferences,
     onOpenCalculators: () -> Unit,
     onOpenProjects: () -> Unit,
+    recent: List<com.metrik.domain.project.ProjectSummary> = emptyList(),
+    onOpenProject: (Long) -> Unit = {},
 ) {
     val currency = CurrencyCatalog.resolve(preferences.defaultCurrencyCode)
     Column(
@@ -98,6 +100,10 @@ fun HomeScreen(
             icon = Icons.Filled.FolderOpen,
             onClick = onOpenProjects,
         )
+        if (recent.isNotEmpty()) {
+            com.metrik.app.ui.components.SectionHeader(stringResource(R.string.home_recent), Modifier.fillMaxWidth())
+            recent.forEach { s -> com.metrik.app.ui.projects.ProjectCard(s, onClick = { onOpenProject(s.project.id) }) }
+        }
     }
 }
 

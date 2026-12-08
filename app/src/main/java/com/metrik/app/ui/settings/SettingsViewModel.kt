@@ -11,6 +11,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -18,7 +19,11 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val repository: PreferencesRepository,
     private val languageManager: LanguageManager,
+    customCurrencyRepository: com.metrik.domain.project.CustomCurrencyRepository,
 ) : ViewModel() {
+
+    val customCurrencies: StateFlow<List<com.metrik.domain.currency.Currency>> = customCurrencyRepository.observe()
+        .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _language = MutableStateFlow(languageManager.current())
     val language: StateFlow<AppLanguage> = _language.asStateFlow()

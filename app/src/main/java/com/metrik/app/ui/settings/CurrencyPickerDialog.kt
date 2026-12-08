@@ -37,9 +37,10 @@ fun CurrencyPickerDialog(
     selectedCode: String,
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit,
+    extra: List<com.metrik.domain.currency.Currency> = emptyList(),
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    val results = remember(query) { CurrencyCatalog.search(query) }
+    val results = remember(query, extra) { CurrencyCatalog.search(query, extra) }
     val lang = ConfigurationCompat.getLocales(LocalConfiguration.current)[0]?.language ?: "en"
 
     AlertDialog(

@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
+import com.metrik.domain.calculator.common.MaterialType
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -84,6 +85,9 @@ interface PriceBookDao {
 
     @Query("SELECT COUNT(*) FROM price_items WHERE currency_code = :currency")
     suspend fun count(currency: String): Int
+
+    @Query("SELECT * FROM price_items WHERE currency_code = :currency AND material_type = :type AND spec = :spec LIMIT 1")
+    suspend fun find(currency: String, type: MaterialType, spec: String): PriceItemEntity?
 
     @Upsert
     suspend fun upsert(item: PriceItemEntity): Long

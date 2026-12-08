@@ -152,4 +152,8 @@ dependencies {
     testImplementation(libs.androidx.room.testing)
     testImplementation(libs.junit4)
     testRuntimeOnly(libs.junit.vintage.engine)
+    // Compose UI tests run under Robolectric too: every calculator screen and diagram is rendered.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

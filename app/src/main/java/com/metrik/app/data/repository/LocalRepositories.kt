@@ -110,7 +110,20 @@ class LocalPriceBookRepository @Inject constructor(
 
     override suspend fun upsert(item: PriceItem): Long {
         require(item.price >= 0 && !item.price.isNaN() && !item.price.isInfinite()) { "Price must be a positive number" }
-        return dao.upsert(item.toEntity(clock.now()))
+        require(item.packSize > 0 && item.packSize.isFinite()) { "Pack size must be positive" }
+        return db.withTransaction {
+            val entity = item.toEntity(clock.now())
+            // One entry per currency, material and variant: editing onto an existing key replaces it.
+            val clash = dao.find(entity.currencyCode, entity.materialType, entity.spec)
+            if (clash != null && clash.id != entity.id) {
+                if (entity.id != 0L) dao.delete(entity.id)
+                dao.upsert(entity.copy(id = clash.id))
+                clash.id
+            } else {
+                val id = dao.upsert(entity)
+                if (entity.id != 0L) entity.id else id
+            }
+        }
     }
 
     override suspend fun delete(id: Long) = dao.delete(id)
