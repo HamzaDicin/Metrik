@@ -17,7 +17,8 @@ enum class MaterialType(val unit: MaterialUnit) {
     FORMWORK(MaterialUnit.M2),
     REBAR(MaterialUnit.KG),
     BLOCK(MaterialUnit.PCS),
-    TILE(MaterialUnit.PCS),
+    /** Tiles are measured and priced by area; the piece count is shown by the calculator. */
+    TILE(MaterialUnit.M2),
     TILE_ADHESIVE(MaterialUnit.KG),
     GROUT(MaterialUnit.KG),
     PAINT(MaterialUnit.L),

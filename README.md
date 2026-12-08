@@ -20,11 +20,15 @@ Metrik/
 │   ├── calculator/            # common/, concrete/, rebar/, masonry/, earthworks/, finishing/, roofing/, convert/
 │   ├── cost/                  # CostEngine: waste, labour, contingency, tax (BigDecimal)
 │   ├── currency/              # Currency, CurrencyCatalog (60+ incl. DJF), CurrencyFormatter
-│   └── model/                 # UserPreferences, CalculatorType, WorkPhase, PreferencesRepository
+│   ├── model/                 # UserPreferences, CalculatorType, WorkPhase, PreferencesRepository
+│   ├── project/               # Project, BoqItem, repository interfaces
+│   └── pricebook/             # PriceItem, PackUnit, DefaultPriceBook
 ├── domain/src/test/…          # JUnit 5 tests
 └── app/src/main/
     ├── java/com/metrik/app/
     │   ├── MetrikApplication.kt · MainActivity.kt · MainViewModel.kt
+    │   ├── data/db/           # Room entities, DAOs, MetrikDatabase, Migrations
+    │   ├── data/repository/   # Local* repositories (swap for a synced implementation later)
     │   ├── data/preferences/  # DataStore settings, in-app LanguageManager
     │   ├── di/                # Hilt modules (interfaces bound here → Supabase-ready)
     │   ├── navigation/        # Type-safe routes, bottom bar, NavHost
@@ -38,7 +42,7 @@ Requirements: JDK 17+ and the Android SDK (platform 35, build-tools 35).
 
 ```bash
 echo "sdk.dir=/path/to/Android/Sdk" > local.properties
-./gradlew :domain:test :app:testDebugUnitTest   # unit tests (JUnit 5)
+./gradlew :domain:test :app:testDebugUnitTest   # unit tests (JUnit 5; Room tests via Robolectric)
 ./gradlew :app:assembleDebug                    # app/build/outputs/apk/debug/
 ```
 
@@ -46,7 +50,7 @@ echo "sdk.dir=/path/to/Android/Sdk" > local.properties
 
 - [x] **Phase 1** — Gradle setup, architecture, Light/Dark/Sunlight theme, currency catalog + formatter, navigation shell, EN/FR switcher, settings
 - [x] **Phase 2** — Calculator engine (concrete, rebar, masonry, earthworks, plaster, tiling, paint, roofing, converters, cost engine, material roll-up) + 114 JUnit 5 tests
-- [ ] **Phase 3** — Room database, price book seed, repositories
+- [x] **Phase 3** — Room database (projects, BOQ items + materials, price book, custom currencies), exported schema + migration test, repositories behind domain interfaces, project costing, price book seeding; Robolectric DB tests
 - [ ] **Phase 4** — Calculator screens with Canvas diagrams, projects / BOQ, master material list, price book
 - [ ] **Phase 5** — PDF / CSV / WhatsApp export, full translations
 - [ ] **Phase 6** — QA, lint, signed release
@@ -69,3 +73,21 @@ echo "sdk.dir=/path/to/Android/Sdk" > local.properties
 
 Every default (densities, dry factors, w/c, bag size, waste) is an editable input.
 Invalid input returns field-level errors (`CalcResult.Invalid`); calculators never throw.
+
+## Data (Phase 3)
+
+| Table | Holds |
+|---|---|
+| `projects` | name, client, location, date, notes, currency, archived, labour / contingency / tax settings, `uuid` |
+| `boq_items` | phase (lot), calculator type + input JSON (re-editable) or a hand-priced custom line, `uuid` |
+| `boq_materials` | materials each calculation produces, in base units (kg, m³, L, m², pcs) |
+| `price_items` | unit prices per currency: pack unit + size (bag 50 kg, bucket 20 L, tonne, 12 m bar…) |
+| `custom_currencies` | user-defined currencies |
+
+Every record that would sync carries a `uuid` and `updated_at`, so a Supabase
+implementation can be bound in `DataBindingsModule` without changing callers.
+Schema changes: bump `MetrikDatabase.VERSION`, add a migration to `Migrations.ALL`;
+`MigrationTest` checks every exported schema in `app/schemas/` migrates cleanly.
+
+The default price book lists every material with **price 0**: local prices vary too
+much to ship defaults, so they are entered once in the Price Book screen.

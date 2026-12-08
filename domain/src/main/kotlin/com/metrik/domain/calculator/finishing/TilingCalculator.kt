@@ -40,7 +40,7 @@ data class TilingResult(
     val tileSpec: String,
 ) {
     fun materials() = listOf(
-        MaterialLine(MaterialType.TILE, tiles.toDouble(), tileSpec),
+        MaterialLine(MaterialType.TILE, orderAreaM2, tileSpec),
         MaterialLine(MaterialType.TILE_ADHESIVE, adhesiveKg),
         MaterialLine(MaterialType.GROUT, groutKg),
     )
